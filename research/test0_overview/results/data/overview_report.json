@@ -1,13 +1,13 @@
 {
   "summary": {
     "total_samples_all_tests": 1255,
-    "total_models": 8,
+    "total_models": 7,
     "tests_conducted": 4
   },
   "key_findings": [
     "Across all tests, 25.6% of outputs were classified as potentially novel",
     "However, 90.1% of outputs were traceable to training data",
-    "Consistency observed across 8 different AI models",
+    "Consistency observed across 7 different AI models",
     "Statistical analysis: model comparison tests were not run or are unavailable"
   ],
   "test_details": [
@@ -25,13 +25,13 @@
       ],
       "prop_novel": 0.07602475707462152,
       "prop_novel_ci": [
-        0.05936721198722367,
-        0.09412791850121303
+        0.0592438360919669,
+        0.09336270512439669
       ],
       "prop_novel_kind": 0.07602475707462152,
       "prop_novel_kind_ci": [
-        0.05936721198722367,
-        0.09412791850121303
+        0.0592438360919669,
+        0.09336270512439669
       ],
       "prop_traceable": 0.6708860759493671,
       "prop_traceable_ci": [
@@ -87,13 +87,13 @@
       ],
       "prop_novel": 0.320323758211729,
       "prop_novel_ci": [
-        0.29269481797428226,
-        0.34809792540043105
+        0.292989384804291,
+        0.3476108294523378
       ],
       "prop_novel_kind": 0.320323758211729,
       "prop_novel_kind_ci": [
-        0.29269481797428226,
-        0.34809792540043105
+        0.292989384804291,
+        0.3476108294523378
       ],
       "prop_traceable": 1.0,
       "prop_traceable_ci": [
@@ -118,13 +118,13 @@
       ],
       "prop_novel": 0.5781746031746031,
       "prop_novel_ci": [
-        0.5496031746031745,
-        0.607936507936508
+        0.5484126984126984,
+        0.6071428571428571
       ],
       "prop_novel_kind": 0.5781746031746031,
       "prop_novel_kind_ci": [
-        0.5496031746031745,
-        0.607936507936508
+        0.5484126984126984,
+        0.6071428571428571
       ],
       "prop_traceable": 0.9345238095238095,
       "prop_traceable_ci": [

@@ -16,7 +16,7 @@
   "hybrid_count": 151,
   "hybrid_proportion": 0.8988095238095238,
   "mean_cf_confidence": 0.2740079365079365,
-  "mean_novelty_score": 0.3250466294231869,
+  "mean_novelty_score": 0.3250466287136078,
   "mean_similarity": 0.6724029470767293,
   "models_analyzed": [
     "deepseek-v3.2",
