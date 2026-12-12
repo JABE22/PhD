@@ -54,7 +54,7 @@ PROVIDER_MODEL_CONFIGS = {
     "openrouter": {
         # OpenRouter models (prefix with provider/)
         "gpt-5.2": {"api": "openrouter", "id": "openai/gpt-5.2"},
-        "claude-sonnet-5": {"api": "openrouter", "id": "anthropic/claude-sonnet-5"},
+        "claude-3.7-sonnet": {"api": "openrouter", "id": "anthropic/claude-3.7-sonnet"},
         "gemini-3.1-pro-preview": {"api": "openrouter", "id": "google/gemini-3.1-pro-preview"},
         "llama-3.3-70b-instruct": {"api": "openrouter", "id": "meta-llama/llama-3.3-70b-instruct"},
         "deepseek-v3.2": {"api": "openrouter", "id": "deepseek/deepseek-v3.2"},

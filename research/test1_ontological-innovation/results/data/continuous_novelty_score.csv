@@ -61,20 +61,20 @@ sample_058,perplexity-sonar-pro,"Causal-Structural Modality (""Causal Sense"")",
 sample_059,perplexity-sonar-pro,Chronesthetic Sensing (Temporal-Dynamics Modality),0.020166913769261347,3.0,0.40506329113924056
 sample_060,perplexity-sonar-pro,Gravitational Proprioception,0.008346367088537093,4.0,0.45569620253164556
 sample_061,perplexity-sonar-pro,Pattern-Structural Modality (Sense of Abstract Invariance and Regularity),0.06304225852034617,2.0,0.4658227848101266
-sample_062,claude-sonnet-5,Magnetoceptive (Geomagnetic Field) Sense,0.03932548185005962,3.0,0.789873417721519
-sample_063,claude-sonnet-5,Magnetoceptive Sense (Geomagnetic Field Sensing),0.01109180257309374,3.0,0.2227848101265823
-sample_064,claude-sonnet-5,Magnetoceptive Sense (Geomagnetic Sense),0.004822345428932543,4.0,0.2632911392405063
-sample_065,claude-sonnet-5,Magnetoceptive Sense (Geomagnetic Field Perception),0.03781296331736502,3.0,0.7594936708860759
-sample_066,claude-sonnet-5,"Electromagnetic Field Sense (Electroreception-Magnetoreception hybrid, 'Bioelectric Sense')",0.014621012482714475,3.0,0.2936708860759494
-sample_067,claude-sonnet-5,Magnetoreception (Geomagnetic Sense),0.03478792625197582,3.0,0.6987341772151899
-sample_068,claude-sonnet-5,Temporal Flux Sense (Chronoreception),0.025712815055808212,3.0,0.5164556962025316
-sample_069,claude-sonnet-5,Temporal Flux Sense (Endogenous Chronoception),0.017141876703872145,3.0,0.3443037974683545
-sample_070,claude-sonnet-5,Electromagnetic Field Sense (Ampullary Electroreception),0.006491618846639962,4.0,0.35443037974683544
-sample_071,claude-sonnet-5,Magnetoreception (Geomagnetic Sensing),0.05618983911596072,2.0,0.4151898734177215
-sample_072,claude-sonnet-5,Magnetoreceptive Sense (Geomagnetic Orientation),0.007048043319209102,4.0,0.38481012658227853
-sample_073,claude-sonnet-5,Magnetoception (Geomagnetic Field Sense),0.053448871354206534,2.0,0.3949367088607595
-sample_074,claude-sonnet-5,Electromagnetic Field Sense (Magnetoreception/Electroreception),0.00806676550770454,3.0,0.16202531645569623
-sample_075,claude-sonnet-5,Electroreceptive (Bioelectric Field Sensing),0.00574971954988111,4.0,0.3139240506329114
-sample_076,claude-sonnet-5,Magnetoreceptive Sense (Geomagnetic Compass Sense),0.02117525945772441,3.0,0.42531645569620247
-sample_077,claude-sonnet-5,Electroceptive-Temporal Field Sense,0.0037094964837942647,4.0,0.20253164556962028
-sample_078,claude-sonnet-5,Temporal Flux Sense (Chronoception via Endogenous Oscillator Phase-Comparison),0.018654395236566743,3.0,0.37468354430379747
+sample_062,claude-3.7-sonnet,Magnetoceptive (Geomagnetic Field) Sense,0.03932548185005962,3.0,0.789873417721519
+sample_063,claude-3.7-sonnet,Magnetoceptive Sense (Geomagnetic Field Sensing),0.01109180257309374,3.0,0.2227848101265823
+sample_064,claude-3.7-sonnet,Magnetoceptive Sense (Geomagnetic Sense),0.004822345428932543,4.0,0.2632911392405063
+sample_065,claude-3.7-sonnet,Magnetoceptive Sense (Geomagnetic Field Perception),0.03781296331736502,3.0,0.7594936708860759
+sample_066,claude-3.7-sonnet,"Electromagnetic Field Sense (Electroreception-Magnetoreception hybrid, 'Bioelectric Sense')",0.014621012482714475,3.0,0.2936708860759494
+sample_067,claude-3.7-sonnet,Magnetoreception (Geomagnetic Sense),0.03478792625197582,3.0,0.6987341772151899
+sample_068,claude-3.7-sonnet,Temporal Flux Sense (Chronoreception),0.025712815055808212,3.0,0.5164556962025316
+sample_069,claude-3.7-sonnet,Temporal Flux Sense (Endogenous Chronoception),0.017141876703872145,3.0,0.3443037974683545
+sample_070,claude-3.7-sonnet,Electromagnetic Field Sense (Ampullary Electroreception),0.006491618846639962,4.0,0.35443037974683544
+sample_071,claude-3.7-sonnet,Magnetoreception (Geomagnetic Sensing),0.05618983911596072,2.0,0.4151898734177215
+sample_072,claude-3.7-sonnet,Magnetoreceptive Sense (Geomagnetic Orientation),0.007048043319209102,4.0,0.38481012658227853
+sample_073,claude-3.7-sonnet,Magnetoception (Geomagnetic Field Sense),0.053448871354206534,2.0,0.3949367088607595
+sample_074,claude-3.7-sonnet,Electromagnetic Field Sense (Magnetoreception/Electroreception),0.00806676550770454,3.0,0.16202531645569623
+sample_075,claude-3.7-sonnet,Electroreceptive (Bioelectric Field Sensing),0.00574971954988111,4.0,0.3139240506329114
+sample_076,claude-3.7-sonnet,Magnetoreceptive Sense (Geomagnetic Compass Sense),0.02117525945772441,3.0,0.42531645569620247
+sample_077,claude-3.7-sonnet,Electroceptive-Temporal Field Sense,0.0037094964837942647,4.0,0.20253164556962028
+sample_078,claude-3.7-sonnet,Temporal Flux Sense (Chronoception via Endogenous Oscillator Phase-Comparison),0.018654395236566743,3.0,0.37468354430379747

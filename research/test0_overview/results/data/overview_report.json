@@ -5,8 +5,8 @@
     "tests_conducted": 4
   },
   "key_findings": [
-    "Across all tests, 26.4% of outputs were classified as potentially novel",
-    "However, 78.1% of outputs were traceable to training data",
+    "Across all tests, 25.6% of outputs were classified as potentially novel",
+    "However, 90.1% of outputs were traceable to training data",
     "Consistency observed across 8 different AI models",
     "Statistical analysis: model comparison tests were not run or are unavailable"
   ],
@@ -16,27 +16,27 @@
       "test_code": "T1",
       "total_samples": 79,
       "models": [
-        "claude-sonnet-5",
+        "claude-3.7-sonnet",
         "deepseek-v3.2",
         "gemini-3.1-pro-preview",
         "gpt-5.2",
         "mistral-large",
         "perplexity-sonar-pro"
       ],
-      "prop_novel": 0.11083243555850054,
+      "prop_novel": 0.07602475707462152,
       "prop_novel_ci": [
-        0.08997130456683686,
-        0.13275900425576082
+        0.05936721198722367,
+        0.09412791850121303
       ],
-      "prop_novel_kind": 0.11083243555850054,
+      "prop_novel_kind": 0.07602475707462152,
       "prop_novel_kind_ci": [
-        0.08997130456683686,
-        0.13275900425576082
+        0.05936721198722367,
+        0.09412791850121303
       ],
-      "prop_traceable": 0.189873417721519,
+      "prop_traceable": 0.6708860759493671,
       "prop_traceable_ci": [
-        0.11392405063291139,
-        0.27848101265822783
+        0.569620253164557,
+        0.7721518987341772
       ],
       "metric_label": "continuous_novelty_score (hybrid continuous score)",
       "traceability_label": "is_traceable"
@@ -87,13 +87,13 @@
       ],
       "prop_novel": 0.320323758211729,
       "prop_novel_ci": [
-        0.29302329008260597,
-        0.34826035742057065
+        0.29269481797428226,
+        0.34809792540043105
       ],
       "prop_novel_kind": 0.320323758211729,
       "prop_novel_kind_ci": [
-        0.29302329008260597,
-        0.34826035742057065
+        0.29269481797428226,
+        0.34809792540043105
       ],
       "prop_traceable": 1.0,
       "prop_traceable_ci": [
@@ -118,13 +118,13 @@
       ],
       "prop_novel": 0.5781746031746031,
       "prop_novel_ci": [
-        0.5484126984126985,
-        0.6075396825396825
+        0.5496031746031745,
+        0.607936507936508
       ],
       "prop_novel_kind": 0.5781746031746031,
       "prop_novel_kind_ci": [
-        0.5484126984126985,
-        0.6075396825396825
+        0.5496031746031745,
+        0.607936507936508
       ],
       "prop_traceable": 0.9345238095238095,
       "prop_traceable_ci": [

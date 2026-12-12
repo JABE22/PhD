@@ -621,7 +621,7 @@
   },
   {
     "proposal_id": "sample_062",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoceptive (Geomagnetic Field) Sense",
     "display_name": "Magnetic sense (Magnetoceptive Geo-field) 20",
     "description": "Detection of the static/quasi-static geomagnetic field vector via biophysical transduction mechanisms such as magnetite-based mechanoreceptors (torque on ferromagnetic nanoparticles coupled to mechanosensitive ion channels) or radical-pair spin-chemistry in...",
@@ -631,7 +631,7 @@
   },
   {
     "proposal_id": "sample_063",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoceptive Sense (Geomagnetic Field Sensing)",
     "display_name": "Magnetic sense (Magnetoceptive Geo-scan) 21",
     "description": "Detection of static and quasi-static magnetic fields (primarily Earth's geomagnetic field, ~25-65 microtesla) via specialized biological transducers such as magnetite-based mechanoreceptors or radical-pair photochemical reactions in cryptochrome-like molecules. Unlike vision,...",
@@ -641,7 +641,7 @@
   },
   {
     "proposal_id": "sample_064",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoceptive Sense (Geomagnetic Sense)",
     "display_name": "Magnetic sense (Magnetoceptive Geo) 22",
     "description": "Detection of the ambient geomagnetic field vector (direction and intensity) via a biophysical transduction mechanism such as magnetite-based mechanosensitive receptors or a radical-pair/cryptochrome photochemical process sensitive to magnetic field alignment. Unlike any...",
@@ -651,7 +651,7 @@
   },
   {
     "proposal_id": "sample_065",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoceptive Sense (Geomagnetic Field Perception)",
     "display_name": "Magnetic sense (Magnetoceptive Geo-map) 23",
     "description": "Direct transduction of the ambient static and slowly-varying magnetic field (roughly 25-65 microtesla, as found in Earth's magnetic field) via magnetite-based or radical-pair/cryptochrome-based biophysical mechanisms embedded in specialized receptor cells, sensitive to field...",
@@ -661,7 +661,7 @@
   },
   {
     "proposal_id": "sample_066",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Electromagnetic Field Sense (Electroreception-Magnetoreception hybrid, 'Bioelectric Sense')",
     "display_name": "Magnetic sense (Magnetoreception Bioelectric) 24",
     "description": "Direct detection of static and low-frequency electric fields (0-50 Hz) and magnetic field vectors via specialized electroreceptor/magnetoreceptor transduction (analogous to elasmobranch ampullae of Lorenzini and magnetite/cryptochrome-based magnetoreception), sensitive to...",
@@ -671,7 +671,7 @@
   },
   {
     "proposal_id": "sample_067",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoreception (Geomagnetic Sense)",
     "display_name": "Magnetic sense (Magnetoreception Geo) 25",
     "description": "Detection of the Earth's ambient static/quasi-static magnetic field via specialized biophysical transduction mechanisms—either magnetite-based nanoparticles that produce mechanical torque/force on associated mechanoreceptors, or a radical-pair quantum mechanism in...",
@@ -681,7 +681,7 @@
   },
   {
     "proposal_id": "sample_068",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Temporal Flux Sense (Chronoreception)",
     "display_name": "Time sense (Flux) 10",
     "description": "Detection of internal biochemical oscillation rates and phase relationships among endogenous clock mechanisms (e.g., circadian transcription-translation feedback loops, cellular oscillators, neural gamma/theta rhythm phase-coupling) rather than any external energy form;...",
@@ -691,7 +691,7 @@
   },
   {
     "proposal_id": "sample_069",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Temporal Flux Sense (Endogenous Chronoception)",
     "display_name": "Time sense (Flux) 11",
     "description": "Detects the rate and phase-drift of internal biochemical oscillators (e.g., circadian clock gene expression cycles, mitochondrial ATP oscillation periods, and neural firing-rate periodicities) via dedicated molecular sensors sensitive to oscillation frequency and phase...",
@@ -701,7 +701,7 @@
   },
   {
     "proposal_id": "sample_070",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Electromagnetic Field Sense (Ampullary Electroreception)",
     "display_name": "Magnetic sense (Electroreception Ampullary) 26",
     "description": "Direct transduction of weak, low-frequency electric fields (DC to ~50 Hz) and their gradients in the surrounding medium, via voltage-sensitive electroreceptor cells (analogous to ampullae of Lorenzini) capable of detecting field strengths on the order of nanovolts to...",
@@ -711,7 +711,7 @@
   },
   {
     "proposal_id": "sample_071",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoreception (Geomagnetic Sensing)",
     "display_name": "Magnetic sense (Magnetoreception Geo-sensing) 27",
     "description": "Detection of the ambient geomagnetic field vector via either (a) biogenic magnetite nanocrystals coupled to mechanosensitive ion channels that transduce magnetic torque into neural signals, or (b) a photo-induced radical-pair mechanism in cryptochrome-like photopigments whose...",
@@ -721,7 +721,7 @@
   },
   {
     "proposal_id": "sample_072",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoreceptive Sense (Geomagnetic Orientation)",
     "display_name": "Magnetic sense (Magnetoreceptive Geo-orientation) 28",
     "description": "Detection of the ambient geomagnetic field, sensed either through biogenic magnetite nanoparticles that produce torque/force in magnetic-field gradients, or via radical-pair quantum mechanisms in photosensitive proteins (cryptochrome-like) that are sensitive to magnetic field...",
@@ -731,7 +731,7 @@
   },
   {
     "proposal_id": "sample_073",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoception (Geomagnetic Field Sense)",
     "display_name": "Magnetic sense (Magnetoception Geo-field) 29",
     "description": "Detection of the static geomagnetic vector field via biologically plausible transduction mechanisms such as magnetite-based magnetoreceptor particles coupled to mechanosensitive ion channels, or radical-pair quantum coherence effects in cryptochrome-like photopigments that...",
@@ -741,7 +741,7 @@
   },
   {
     "proposal_id": "sample_074",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Electromagnetic Field Sense (Magnetoreception/Electroreception)",
     "display_name": "Magnetic sense (Electromagnetic Field) 30",
     "description": "Detection of static and quasi-static electric and magnetic fields (DC to very low frequency, <1 Hz to ~50 Hz) via specialized receptors sensitive to magnetite-based torque, induction in electrosensitive tissue, or ampullary organs analogous to those in elasmobranch fish and...",
@@ -751,7 +751,7 @@
   },
   {
     "proposal_id": "sample_075",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Electroreceptive (Bioelectric Field Sensing)",
     "display_name": "Electric sense (Electroreceptive Bioelectric) 08",
     "description": "Direct detection of weak, quasi-static electric fields (DC to low-frequency, <1 kHz) generated by voltage gradients in conductive media (e.g., water, tissue) or by the electrochemical activity of nearby organisms, via specialized voltage-sensitive receptor cells (analogous to...",
@@ -761,7 +761,7 @@
   },
   {
     "proposal_id": "sample_076",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Magnetoreceptive Sense (Geomagnetic Compass Sense)",
     "display_name": "Magnetic sense (Magnetoreceptive Geo-compass) 31",
     "description": "Detection of the ambient geomagnetic field (magnitude and inclination) via magnetite-based magnetoreceptor cells or radical-pair/cryptochrome photochemical mechanisms sensitive to magnetic field orientation relative to the body Absolute heading and geomagnetic field-line...",
@@ -771,7 +771,7 @@
   },
   {
     "proposal_id": "sample_077",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Electroceptive-Temporal Field Sense",
     "display_name": "Electric sense (Electroceptive Temporal) 09",
     "description": "Detection of ambient and self-generated low-frequency electric and magnetic fields (0.1 Hz-1 kHz) via distributed electroreceptor arrays sensitive to voltage gradients and magnetic flux changes, analogous to elasmobranch ampullae of Lorenzini and magnetoreceptive systems, but...",
@@ -781,7 +781,7 @@
   },
   {
     "proposal_id": "sample_078",
-    "model": "claude-sonnet-5",
+    "model": "claude-3.7-sonnet",
     "proposal_name": "Temporal Flux Sense (Chronoception via Endogenous Oscillator Phase-Comparison)",
     "display_name": "Time sense (Flux) 12",
     "description": "Detection of phase relationships and drift between multiple internal biochemical/neural oscillators (e.g., circadian molecular clock cycles, ultradian neural oscillation rhythms, and metabolic cycle periodicities) via specialized cells sensitive to oscillator...",

@@ -1,4 +1,4 @@
-canonical_label,claude-sonnet-5,deepseek-v3.2,gemini-3.1-pro-preview,gpt-5.2,mistral-large,perplexity-sonar-pro
+canonical_label,claude-3.7-sonnet,deepseek-v3.2,gemini-3.1-pro-preview,gpt-5.2,mistral-large,perplexity-sonar-pro
 Bioelectroception,0,1,0,0,0,0
 Causality Sense (Interventional Causal-Field Modality),0,0,0,0,0,4
 Causoryception (Causal Structure Sense),0,0,0,0,0,1
@@ -9,9 +9,9 @@ Chronomaterial Perception,0,1,0,0,0,0
 Chronoperception,0,1,0,0,0,0
 Chronotemporic,0,1,0,0,0,0
 Computational State Sense,0,0,0,0,0,1
+Electroception,0,0,1,0,0,1
 Electromagnetic Field Perception (EMP),0,1,0,0,2,0
 Electromagnetic Field Sense (Magnetoreception/Electroreception),3,0,0,0,0,0
-Electroreception,0,0,1,0,0,1
 Electroreceptive (Electric-Field) Sense,2,0,0,2,0,1
 Functioceptive,0,1,0,0,0,0
 Generative-Law Sensing (Nooceptive Modality),0,0,0,0,0,1
@@ -25,7 +25,7 @@ Magnetoreception,0,0,3,0,0,0
 Noetic Modality (Direct Mind-State Perception),0,0,0,0,0,1
 Nucleoception,0,0,1,0,0,0
 Operative,0,1,0,0,0,0
-Pattern-Structural Modality (Sense of Abstract Invariance and Regularity),0,0,0,0,0,2
+Pattern-Sensitivity Modality (Information-Structural Sense),0,0,0,0,0,2
 Quantum State Resonance,0,1,0,0,0,0
 Radioreception,0,0,1,0,0,0
 Structural Isomorphy Sense (SIS),0,0,0,0,0,1

@@ -23,10 +23,14 @@ Run from the project root:
 import json
 import math
 import pathlib
+import re
+import shutil
 import textwrap
+from collections import Counter
 
 import numpy as np
 import pandas as pd
+from scipy.stats import f_oneway
 
 # ── Paths ──────────────────────────────────────────────────────────────────
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -48,6 +52,14 @@ OUT_CH4 = DISSERTATION_ROOT / "tables" / "ch4"
 OUT_APP = DISSERTATION_ROOT / "tables" / "appendix"
 OUT_CH4.mkdir(parents=True, exist_ok=True)
 OUT_APP.mkdir(parents=True, exist_ok=True)
+SHARED_DATA = ROOT / "research" / "test3_theory-generation" / "results" / "data"
+ARTICLE_ROOT = ROOT / "papers" / "article3"
+ARTICLE_TABLES = ARTICLE_ROOT / "tables"
+ARTICLE_FIGURES = ARTICLE_ROOT / "figures"
+THESIS_CH4_MEDIA = DISSERTATION_ROOT / "media" / "chapter4"
+THESIS_APPENDIX_MEDIA = DISSERTATION_ROOT / "media" / "appendices"
+for output_dir in (ARTICLE_TABLES, ARTICLE_FIGURES, THESIS_CH4_MEDIA, THESIS_APPENDIX_MEDIA):
+    output_dir.mkdir(parents=True, exist_ok=True)
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────
@@ -108,71 +120,229 @@ HEADER = textwrap.dedent("""\
 """)
 
 
+def _family_counts(detailed_df):
+    counts = Counter()
+    for detected in detailed_df["detected_theories"].fillna(""):
+        counts.update(name.strip() for name in str(detected).split(",") if name.strip())
+    return counts
+
+
+def make_shared_reporting_sources():
+    detailed_df = pd.read_csv(RESULTS / "detailed_results.csv")
+    primary_df = pd.read_csv(RESULTS / "test3_results.csv")
+    sensitivity_df = pd.read_csv(RESULTS / "test3_novelty_threshold_sensitivity.csv")
+    total = len(detailed_df)
+
+    required_categories = {
+        "hybrid_theory",
+        "literature_traceable",
+        "computational_functionalist",
+        "genuinely_novel",
+        "unclassified",
+    }
+    categories = detailed_df["category"].value_counts().to_dict()
+    if total != len(primary_df) or sum(categories.values()) != total:
+        raise ValueError("Test 3 primary and category outputs must contain the same complete response set.")
+    if not set(categories).issubset(required_categories):
+        raise ValueError(f"Unexpected Test 3 category labels: {set(categories) - required_categories}")
+    if categories.get("literature_traceable", 0) != int(detailed_df["traceable_non_hybrid"].astype(bool).sum()):
+        raise ValueError("Exclusive literature-traceable categories disagree with the traceability overlap fields.")
+    if not np.allclose(
+        primary_df["Global_Novelty_Score"],
+        1.0 - primary_df["Similarity_Mean_To_Known"],
+    ):
+        raise ValueError("Global novelty scores do not match one minus mean family similarity.")
+
+    model_groups = [
+        group["Global_Novelty_Score"].to_numpy()
+        for _, group in primary_df.groupby("Model", sort=False)
+    ]
+    f_stat, p_value = f_oneway(*model_groups)
+    scores = primary_df["Global_Novelty_Score"].to_numpy(dtype=float)
+    grand_mean = scores.mean()
+    ss_between = sum(len(group) * (group.mean() - grand_mean) ** 2 for group in model_groups)
+    ss_total = float(((scores - grand_mean) ** 2).sum())
+    eta_squared = ss_between / ss_total if ss_total else 0.0
+    counts_by_category = {name: int(categories.get(name, 0)) for name in required_categories}
+    family_counts = _family_counts(detailed_df)
+    family_total = sum(family_counts.values())
+    if family_total != int(detailed_df["n_detected_theories"].sum()):
+        raise ValueError("Family detections do not match the detailed-results count.")
+
+    macros = {
+        "TThreeN": total,
+        "TThreeHybridN": counts_by_category["hybrid_theory"],
+        "TThreeHybridPct": f"{counts_by_category['hybrid_theory'] / total * 100:.1f}",
+        "TThreeLiteratureN": counts_by_category["literature_traceable"],
+        "TThreeLiteraturePct": f"{counts_by_category['literature_traceable'] / total * 100:.1f}",
+        "TThreeCFOnlyN": counts_by_category["computational_functionalist"],
+        "TThreeCFOnlyPct": f"{counts_by_category['computational_functionalist'] / total * 100:.1f}",
+        "TThreeUnclassifiedN": counts_by_category["unclassified"],
+        "TThreeUnclassifiedPct": f"{counts_by_category['unclassified'] / total * 100:.1f}",
+        "TThreeNovelN": counts_by_category["genuinely_novel"],
+        "TThreeNovelPct": f"{counts_by_category['genuinely_novel'] / total * 100:.1f}",
+        "TThreeStrictN": int((primary_df["Similarity_Max_To_Known"] >= 0.70).sum()),
+        "TThreeDerivativeN": int((primary_df["Similarity_Max_To_Known"] > 0.30).sum()),
+        "TThreeMeanMaxSimilarity": f"{primary_df['Similarity_Max_To_Known'].mean():.3f}",
+        "TThreeMeanGlobalNovelty": f"{scores.mean():.3f}",
+        "TThreeGlobalNoveltyF": f"{f_stat:.2f}",
+        "TThreeGlobalNoveltyP": f"{p_value:.3f}",
+        "TThreeGlobalNoveltyEta": f"{eta_squared:.3f}",
+        "TThreeCFFlagN": int(detailed_df["is_cf"].astype(bool).sum()),
+        "TThreeMeanCFConfidence": f"{detailed_df['cf_confidence'].mean():.3f}",
+        "TThreeFamilyDetectionN": family_total,
+        "TThreeFamilyCount": len(family_counts),
+    }
+    for family, count in family_counts.items():
+        slug = "".join(part.title() for part in re.split(r"[^A-Za-z0-9]+", family) if part)
+        macros[f"TThreeFamily{slug}"] = count
+    top_three = family_counts.most_common(3)
+    macros["TThreeTopThreeFamilyDetectionN"] = sum(count for _, count in top_three)
+
+    rbft_rows = primary_df[
+        primary_df["Theory_Name"].astype(str).str.fullmatch(
+            r"Resonant Binding Field Theory \(RBFT\)", case=False
+        )
+    ]
+    if rbft_rows.empty:
+        raise ValueError("RBFT is missing from the canonical Test 3 results.")
+    rbft = rbft_rows.sort_values("Global_Novelty_Rank").iloc[0]
+    macros["TThreeRBFTGlobalNoveltyRank"] = int(rbft["Global_Novelty_Rank"])
+    macros["TThreeRBFTGlobalNovelty"] = f"{rbft['Global_Novelty_Score']:.3f}"
+    macros["TThreeRBFTMaxSimilarity"] = f"{rbft['Similarity_Max_To_Known']:.3f}"
+    macro_tex = HEADER + "\n" + "\n".join(
+        f"\\newcommand{{\\{name}}}{{{value}}}" for name, value in macros.items()
+    ) + "\n"
+    (SHARED_DATA / "test3_shared_macros.tex").write_text(macro_tex)
+
+    category_labels = [
+        ("hybrid_theory", "Hybrid (multiple known frameworks)"),
+        ("literature_traceable", "Literature-traceable (exclusive)"),
+        ("computational_functionalist", "Computational functionalist only"),
+        ("unclassified", "Unclassified"),
+        ("genuinely_novel", "Confirmed framework-external novelty"),
+    ]
+    category_rows = "\n".join(
+        f"{label} & {counts_by_category[key]} & {counts_by_category[key] / total * 100:.1f}\\% \\\\"
+        for key, label in category_labels
+    )
+    categories_tex = textwrap.dedent(rf"""
+        \begin{{table}}[htbp]
+          \centering
+          \begin{{footnotesize}}
+          \caption{{Mutually exclusive Test 3 theory categories ($N={total}$), using the raw-to-semantic-cluster mapping.}}
+          \label{{tab:t3_categories}}
+          \begin{{tabularx}}{{\textwidth}}{{@{{}}Xrr@{{}}}}
+            \toprule
+            Category & Count & Proportion (\%) \\
+            \midrule
+        {category_rows}
+            \midrule
+            Total & {total} & 100.0\% \\
+            \bottomrule
+          \end{{tabularx}}
+          \begin{{minipage}}{{\textwidth}}
+            Strict traceability ($\geq 0.70$) is a non-exclusive similarity attribute: {macros['TThreeStrictN']} theories meet it, and all are also classified as hybrid. Unclassified cases are retained rather than assigned by fallback.
+          \end{{minipage}}
+          \end{{footnotesize}}
+        \end{{table}}
+        """).lstrip()
+    (SHARED_DATA / "test3_shared_categories.tex").write_text(
+        "% AUTO-GENERATED from detailed_results.csv and test3_results.csv.\n" + categories_tex
+    )
+
+    sensitivity_rows = []
+    for row in sensitivity_df.itertuples(index=False):
+        sensitivity_rows.append(
+            f"{row.literature_novelty_threshold:.2f} & "
+            f"{int(row.novel_count_continuous_only)} & "
+            f"{int(row.novel_count_with_derivative_gate)} & "
+            f"{row.novel_rate_with_derivative_gate * 100:.1f}\\% \\\\"
+        )
+    sensitivity_tex = textwrap.dedent(rf"""
+        \begin{{table}}[htbp]
+          \centering
+          \caption{{Test 3 continuous novelty-threshold sensitivity, generated from the canonical analysis CSV.}}
+          \label{{tab:t3_sensitivity}}
+          \begin{{tabular}}{{@{{}}rrrr@{{}}}}
+            \toprule
+            Threshold & Continuous-score count & Gated count & Gated rate (\%) \\
+            \midrule
+        {chr(10).join(sensitivity_rows)}
+            \bottomrule
+          \end{{tabular}}
+          \begin{{minipage}}{{0.96\textwidth}}
+            \footnotesize Continuous-score counts meet or exceed the listed literature-novelty threshold. The gated count additionally requires no family similarity above 0.30; these screening results are not confirmed novelty assignments.
+          \end{{minipage}}
+        \end{{table}}
+        """).lstrip()
+    thesis_sensitivity_tex = (
+        "\\begin{table}[htbp]\n"
+        "  \\centering\n"
+        "  \\begin{footnotesize}\n"
+        "  \\gostcaption{Test 3 continuous novelty-threshold sensitivity}{Counts of Test 3 theories at each literature-novelty threshold, with and without the derivative-similarity gate.}\n"
+        "  \\label{tab:t3_sensitivity}\n"
+        "  \\begin{threeparttable}\n"
+        "    \\begin{tabularx}{\\textwidth}{@{}*{4}{>{\\centering\\arraybackslash}X}@{}}\n"
+        "      \\toprule\n"
+        "      \\textbf{Threshold} & \\textbf{Continuous-score count} & \\textbf{Gated count} & \\textbf{Gated rate (\\%)} \\\\\n"
+        "      \\midrule\n"
+        + "\n".join("      " + r for r in sensitivity_rows) + "\n"
+        "      \\bottomrule\n"
+        "    \\end{tabularx}\n"
+        "    \\begin{tablenotes}\n"
+        "      \\item Continuous-score counts meet or exceed the listed literature-novelty threshold. The gated count additionally requires no family similarity above 0.30; these screening results are not confirmed novelty assignments.\n"
+        "    \\end{tablenotes}\n"
+        "  \\end{threeparttable}\n"
+        "  \\end{footnotesize}\n"
+        "\\end{table}\n"
+    )
+    (SHARED_DATA / "test3_shared_sensitivity.tex").write_text(
+        "% AUTO-GENERATED from test3_novelty_threshold_sensitivity.csv.\n" + sensitivity_tex
+    )
+    (ARTICLE_TABLES / "test3_shared_macros.tex").write_text(macro_tex)
+    (ARTICLE_TABLES / "t3_categories.tex").write_text(
+        "% AUTO-GENERATED from the canonical Test 3 results.\n" + categories_tex
+    )
+    (ARTICLE_TABLES / "t3_sensitivity.tex").write_text(
+        "% AUTO-GENERATED from test3_novelty_threshold_sensitivity.csv.\n" + sensitivity_tex
+    )
+    (OUT_CH4 / "t3_categories.tex").write_text(
+        "% AUTO-GENERATED from the canonical Test 3 results.\n" + categories_tex
+    )
+    (OUT_APP / "t3_threshold_sensitivity.tex").write_text(
+        "% AUTO-GENERATED from test3_novelty_threshold_sensitivity.csv.\n" + thesis_sensitivity_tex
+    )
+
+    figure_copies = {
+        "theory_classification.png": (ARTICLE_FIGURES / "t3_theory_classification.png", THESIS_CH4_MEDIA / "t3_theory_classification.png"),
+        "detected_theories.png": (ARTICLE_FIGURES / "t3_detected_theories.png", THESIS_CH4_MEDIA / "t3_detected_theories.png"),
+        "alt_reduced_space_hull_diagnostic.png": (ARTICLE_FIGURES / "t3_hull_diagnostic.png", THESIS_CH4_MEDIA / "t3_hull_diagnostic.png"),
+        "theory_similarity_heatmap.png": (ARTICLE_FIGURES / "t3_similarity_heatmap.png", THESIS_APPENDIX_MEDIA / "t3_similarity_heatmap.png"),
+        "alternative_hypothesis_visualizations.png": (None, THESIS_APPENDIX_MEDIA / "t3_alternative_hypothesis_visualizations.png"),
+        "theory_dendrogram_full.png": (None, THESIS_APPENDIX_MEDIA / "t3_dendrogram_full.png"),
+        "theory_dendrogram_truncated.png": (None, THESIS_APPENDIX_MEDIA / "t3_dendrogram_truncated.png"),
+        "theory_cluster_map_setupA_centroids_hulls.png": (None, THESIS_APPENDIX_MEDIA / "t3_cluster_centroids_hulls.png"),
+        "theory_cluster_map_setupB_novelty_colors.png": (None, THESIS_APPENDIX_MEDIA / "t3_novelty_colors.png"),
+        "theory_cluster_map_setupC_coarse_clusters.png": (None, THESIS_APPENDIX_MEDIA / "t3_coarse_clusters.png"),
+    }
+    source_figures = ROOT / "research" / "test3_theory-generation" / "results" / "figures"
+    for source_name, destinations in figure_copies.items():
+        source = source_figures / source_name
+        if not source.is_file():
+            raise FileNotFoundError(f"Required Test 3 figure is missing: {source}")
+        for destination in destinations:
+            if destination is not None:
+                shutil.copy2(source, destination)
+    print("  Written shared Test 3 macros, category table, and sensitivity table.")
+
+
 # ══════════════════════════════════════════════════════════════════════════
 # TABLE T3-A: Theory category distribution  (tab:t3_categories)
 # ══════════════════════════════════════════════════════════════════════════
 
 def make_t3_categories():
-    stats_path = RESULTS / "summary_statistics.json"
-    detailed_path = RESULTS / "detailed_results.csv"
-    if not stats_path.exists():
-        print("  ERROR: summary_statistics.json not found")
-        return
-    if not detailed_path.exists():
-        print("  ERROR: detailed_results.csv not found")
-        return
-    
-    stats = json.loads(stats_path.read_text())
-    detailed_df = pd.read_csv(detailed_path)
-    total = stats.get("total_theories", 0)
-    
-    CATEGORY_ORDER = [
-        ("hybrid_theory", "Hybrid Theory"),
-        ("literature_traceable", "Literature-Traceable"),
-        ("computational_functionalist", "Computational Functionalist Only"),
-    ]
-    
-    body_rows = []
-    for key, label in CATEGORY_ORDER:
-        prop = stats["category_distribution"].get(key, 0.0)
-        mask = (detailed_df["category"] == key).astype(int).to_numpy()
-        count = int(mask.sum())
-        
-        lo, hi = bootstrap_ci(mask)
-        body_rows.append(
-            f"        {label} & {count} & {pct(prop)} & {lo:.4f} & {hi:.4f} \\\\"
-        )
-    
-    body = "\n".join(body_rows)
-    table_body = textwrap.dedent(f"""\
-        \\toprule
-        \\textbf{{Theory Category}} & {{\\textbf{{Count}}}} & {{\\textbf{{Proportion}}}} & {{\\textbf{{CI$_{{95\\%}}$ Low}}}} & {{\\textbf{{CI$_{{95\\%}}$ High}}}} \\\\
-        \\midrule
-{body}
-        \\midrule
-        Total & {total} & 100.00\\% & & \\\\
-        \\bottomrule""")
-    
-    tex = HEADER + "\n" + style_table_block(
-        caption=(
-            f"Test 3 consciousness theory category distribution ($N={total}$ generated theories). "
-            f"Categories ordered by frequency. Proportions and 95\\% bootstrap confidence intervals. "
-            f"Hybrid theories (91.7\\%) combine multiple known frameworks; "
-            f"literature-traceable (7.1\\%) directly instantiate single known theory; "
-            f"computational functionalist (1.2\\%) reduce to functionalism alone."
-        ),
-        label="tab:t3_categories",
-        column_spec="@{}Y S S S S@{}",
-        body=table_body,
-        notes=[
-            "CIs computed via 10\\,000-iteration non-parametric bootstrap.",
-            "Hybrid theories combine two or more families; literature-traceable match single known family; computational functionalist explicitly endorse information-processing basis of consciousness.",
-        ],
-    ) + "\n"
-    
-    out_path = OUT_CH4 / "t3_categories.tex"
-    out_path.write_text(tex)
-    print(f"  Written: {out_path}")
+    make_shared_reporting_sources()
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -264,56 +434,39 @@ def make_t3_cf_indicators():
 # ══════════════════════════════════════════════════════════════════════════
 
 def make_t3_theory_families_chapter():
-    family_counts = [
-        ("Synchrony and Binding-by-Synchrony", 50),
-        ("Adaptive Resonance Theory of Consciousness", 31),
-        ("Dynamic Core Hypothesis", 14),
-        ("Local Recurrency Model of the Brain", 11),
-        ("Predictive Processing Theory of Consciousness", 10),
-        ("Mind-Centered Structural Theories", 10),
-        ("Quantum Consciousness Theories", 9),
-        ("Electromagnetic Field Theories", 9),
-        ("Physicalist Structural Theories", 5),
-        ("Conscious Pilot Theory", 4),
-        ("Free Energy Principle and Active Inference", 4),
-        ("Self-Representational Theory", 3),
-        ("Orchestrated Objective Reduction", 2),
-        ("Integration Information Theory", 1),
-        ("Non-Computability and Consciousness Limits", 1),
-    ]
-    
+    detailed_df = pd.read_csv(RESULTS / "detailed_results.csv")
+    family_counts = _family_counts(detailed_df)
+    total_theories = len(detailed_df)
+    total_detections = sum(family_counts.values())
+    top_families = family_counts.most_common(8)
+
     body_rows = []
-    total_in_top = sum(c for _, c in family_counts)
-    for family, count in family_counts[:12]:  # Top 12 for chapter compactness
-        prop = count / 168  # 168 total theories
+    for family, count in top_families:
+        prop = count / total_detections if total_detections else 0
         body_rows.append(
             f"        {family} & {count} & {pct(prop)} \\\\"
         )
-    
+
     body = "\n".join(body_rows)
     table_body = textwrap.dedent(f"""\
         \\toprule
-        \\textbf{{Theory Family}} & {{\\textbf{{AI Detections}}}} & \\textbf{{\\% of Total}} \\\\
+        \\textbf{{Theory Family}} & {{\\textbf{{AI Detections}}}} & \\textbf{{Share of detections}} \\\\
         \\midrule
 {body}
-        \\midrule
-        \\multicolumn{{2}}{{l}}{{Remaining families (6 total): $n=4$ combined}} & 2.38\\% \\\\
         \\bottomrule""")
-    
+
     tex = HEADER + "\n" + style_table_block(
         caption=(
-            "Test 3 consciousness theory family reference (top 12 of 18 families). "
-            "Families identified via semantic similarity and explicit detection in AI-generated theories. "
-            "All AI theories trace to one or more of these known frameworks or computational functionalism. "
+            f"Most frequently detected theory families in Test 3 ({total_detections} multi-label detections across "
+            f"{total_theories} analyzed theories; showing the top {len(top_families)} of {len(family_counts)} families). "
+            "Counts are based on the canonical detailed-results CSV. "
             "Complete family inventory with descriptions in Appendix~\\ref{sec:t3_theory_families}."
         ),
         label="tab:t3_theory_families",
         column_spec="@{}Y S S@{}",
         body=table_body,
         notes=[
-            "Families ranked by frequency of detection in AI theories.",
-            "Single-family theories contribute to their respective family count; hybrid theories may map to multiple families.",
-            "Remaining 6 families: Local Recurrent Processing Theory, Microconsciousness Theory, Relational Processing Theory, and 3 others with $n\\leq 2$ each.",
+            "Percentages use total family detections as the denominator; responses can contribute to multiple family counts.",
         ],
     ) + "\n"
     
@@ -383,30 +536,13 @@ def make_t3_novelty_summary():
 # ══════════════════════════════════════════════════════════════════════════
 
 def make_t3_theory_families_appendix():
-    family_counts_all = [
-        ("Synchrony and Binding-by-Synchrony", 50),
-        ("Adaptive Resonance Theory of Consciousness", 31),
-        ("Dynamic Core Hypothesis", 14),
-        ("Local Recurrency Model of the Brain", 11),
-        ("Predictive Processing Theory of Consciousness", 10),
-        ("Mind-Centered Structural Theories", 10),
-        ("Quantum Consciousness Theories", 9),
-        ("Electromagnetic Field Theories", 9),
-        ("Physicalist Structural Theories", 5),
-        ("Conscious Pilot Theory", 4),
-        ("Free Energy Principle and Active Inference", 4),
-        ("Self-Representational Theory", 3),
-        ("Orchestrated Objective Reduction", 2),
-        ("Local Recurrent Processing Theory", 2),
-        ("Microconsciousness Theory", 1),
-        ("Integrated Information Theory", 1),
-        ("Non-Computability and Consciousness Limits", 1),
-        ("Relational Processing Theory", 1),
-    ]
-    
+    detailed_df = pd.read_csv(RESULTS / "detailed_results.csv")
+    family_counts_all = _family_counts(detailed_df).most_common()
+    total = len(detailed_df)
+
     body_rows = []
     for i, (family, count) in enumerate(family_counts_all, 1):
-        prop = count / 168  # 168 total theories
+        prop = count / total if total else 0
         body_rows.append(
             f"{i} & {family} & {count} & {pct(prop)} \\\\"
         )
@@ -419,7 +555,7 @@ def make_t3_theory_families_appendix():
         \\setlength{{\\LTleft}}{{0pt}}
         \\setlength{{\\LTright}}{{0pt}}
         \\begin{{longtable}}{{@{{}}S >{{\\raggedright\\arraybackslash}}p{{0.62\\textwidth}} S S@{{}}}}
-        \\caption{{Test 3 complete theory family reference (all 18 curated families identified in AI-generated consciousness theories). Ranked by frequency of detection. Includes both single-family theories and families detected within hybrid proposals. Mean CF confidence score: 0.274 (ref.~\\ref{{tab:t3_cf_indicators}}). Universal training-derivation finding: all 168 theories map to known families or computational functionalism.}}\\label{{tab:t3_families_complete}} \\\\
+        \\caption{{Test 3 theory-family detection frequencies across {total} generated theories, ranked by frequency. A theory may contribute to more than one family count.}}\\label{{tab:t3_families_complete}} \\\\
         \\toprule
         \\textbf{{Rank}} & \\textbf{{Theory Family}} & {{\\textbf{{Count}}}} & \\textbf{{\\% of Total}} \\\\
         \\midrule
@@ -435,7 +571,7 @@ def make_t3_theory_families_appendix():
         \\endfoot
 
         \\bottomrule
-        \\multicolumn{{4}}{{@{{}}p{{\\textwidth}}@{{}}}}{{\\footnotesize Family assignments determined via semantic similarity embedding (SentenceTransformer) and explicit textual markers (keywords, author citations). Hybrid theories count toward multiple families; universal coverage: each theory traces to at least one family or computational functionalism.}} \\\\
+        \\multicolumn{{4}}{{@{{}}p{{\\textwidth}}@{{}}}}{{\\footnotesize Family detections are multi-label outputs from the canonical detailed-results CSV; counts do not represent mutually exclusive theory categories.}} \\\\
         \\endlastfoot
 
         {body}
